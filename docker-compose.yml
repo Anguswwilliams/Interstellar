@@ -1,0 +1,24 @@
+services:
+  tor:
+    build:
+      context: ./tor
+    healthcheck:
+      test: ["CMD-SHELL", "curl --fail --silent --show-error --max-time 15 --socks5-hostname 127.0.0.1:9050 https://check.torproject.org/api/ip | grep -Eq '\"IsTor\"[[:space:]]*:[[:space:]]*true'"]
+      interval: 30s
+      timeout: 20s
+      retries: 3
+      start_period: 2m
+
+  interstellar:
+    build: .
+    depends_on:
+      tor:
+        condition: service_started
+    environment:
+      PORT: 8080
+      TOR_SOCKS_HOST: tor
+      TOR_SOCKS_PORT: 9050
+      TOR_DNS_HOST: tor
+      TOR_DNS_PORT: 9053
+    ports:
+      - "127.0.0.1:8080:8080"

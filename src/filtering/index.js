@@ -64,7 +64,7 @@ export function reportPolicyBlocks(ServerStream) {
   reportingClasses.add(ServerStream);
 }
 
-export async function setupFiltering({ wisp, filtering, log = console.log, warn = console.warn }) {
+export async function setupFiltering({ wisp, filtering, lookup, log = console.log, warn = console.warn }) {
   const enabled = filtering?.enabled === true;
   const families = enabled && filtering.cloudflareFamilies === true;
   const categories = {
@@ -78,7 +78,7 @@ export async function setupFiltering({ wisp, filtering, log = console.log, warn 
   const adguard = categories.ads || categories.trackers ? new AdguardFilter({ categories, log, warn }) : null;
   if (adguard) await adguard.start();
 
-  const policy = createHostnamePolicy({ adguard, families });
+  const policy = createHostnamePolicy({ adguard, families, lookup });
   wisp.options.dns_method = policy;
   reportPolicyBlocks(wisp.ServerStream);
   log(`Filtering on: Cloudflare Families ${families ? "on" : "off"}, AdGuard ads ${categories.ads ? "on" : "off"}, trackers ${categories.trackers ? "on" : "off"}`);

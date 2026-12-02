@@ -53,6 +53,7 @@ async function startNodeServer() {
   const { default: express } = await import("express");
   const { default: basicAuth } = await import("express-basic-auth");
   const { mountMasqr } = await import("./Masqr.js");
+  const { loadTorProxyConfig, TorSocksTCPSocket } = await import("./workers/tor-socket.js");
   console.log(chalk.yellow("🚀 Starting server..."));
   const NETLIFY = process.argv.includes("--netlify");
 
@@ -113,8 +114,26 @@ async function startNodeServer() {
 
   wisp.options.hostname_blacklist = blockedSiteMatchers.length ? blockedSiteMatchers : null;
 
-  const filteringState = await setupFiltering({ wisp, filtering: config.filtering });
+  const torProxy = await loadTorProxyConfig();
+  if (torProxy) {
+    wisp.options.allow_udp_streams = false;
+    wisp.options.dns_method = "resolve";
+    wisp.options.dns_servers = [torProxy.dnsServer];
+    console.log(chalk.green(`🧅 Wisp TCP traffic is routed through Tor at ${torProxy.host}:${torProxy.port}; UDP is disabled.`));
+    if (config.filtering?.enabled && config.filtering.cloudflareFamilies) {
+      console.warn(chalk.yellow("Cloudflare Families DoH checks still contact Cloudflare directly."));
+    }
+  }
+
+  const filteringState = await setupFiltering({ wisp, filtering: config.filtering, lookup: torProxy?.lookup });
   const blockVerdict = createBlockVerdict({ blocklist: blockedSiteMatchers, policy: filteringState.policy });
+  const TorTCPSocket = torProxy
+    ? class extends TorSocksTCPSocket {
+        constructor(hostname, port) {
+          super(hostname, port, torProxy);
+        }
+      }
+    : null;
 
   if (NETLIFY) console.log(chalk.yellow("Netlify preview: static files only (plus the /gh-games proxy, which Netlify does with _redirects). No Wisp, password protection or Masqr, as on a static host."));
 
@@ -228,7 +247,11 @@ async function startNodeServer() {
     if (NETLIFY) return socket.destroy();
     if (masqr && masqr.isGated(req) && !masqr.isAuthorized(req)) return socket.destroy();
     if (new URL(req.url, "http://localhost").pathname !== WISP_PATH) return socket.destroy();
-    wisp.routeRequest(req, socket, head);
+    if (torProxy) {
+      wisp.routeRequest(req, socket, head, { TCPSocket: TorTCPSocket });
+    } else {
+      wisp.routeRequest(req, socket, head);
+    }
   });
 
   server.on("listening", () => {

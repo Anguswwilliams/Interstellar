@@ -122,6 +122,18 @@ npm i
 npm run start
 ```
 
+### Local Tor Bridge Proxy
+
+With Docker and the Compose plugin installed, start the complete local stack with one command:
+
+```bash
+docker compose up --build
+```
+
+Open [http://localhost:8080](http://localhost:8080), or forward port **8080** in Codespaces. Only Interstellar's web port is published; Tor's SOCKS and DNS ports stay private on the Compose network, so don't open them in a browser. The stack runs Interstellar, Tor, and Tor's Snowflake pluggable transport locally. Tor uses volunteer Snowflake peers to reach the Tor network, so an internet connection is still required; no bridge lines or `.env` setup are needed. Interstellar starts as soon as the Tor container starts, so its web port is available while Tor bootstraps. Proxied requests will only work after Tor establishes a circuit; they remain routed to Tor and won't silently go direct. Interstellar's Wisp TCP streams route through Tor, and Wisp UDP is disabled to prevent bypassing Tor. If Cloudflare Families DNS filtering is enabled in `config.js`, its DoH checks still contact Cloudflare directly.
+
+To use a separately running local Tor client with a normal `pnpm start`, set `TOR_SOCKS_HOST` (and optionally `TOR_SOCKS_PORT`, `TOR_DNS_HOST`, and `TOR_DNS_PORT`) in the server environment. When `TOR_SOCKS_HOST` is unset, the server keeps its existing direct Wisp behavior.
+
 ### Updating
 
 ```bash
