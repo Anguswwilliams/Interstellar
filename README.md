@@ -134,6 +134,8 @@ Open [http://localhost:8080](http://localhost:8080), or forward port **8080** in
 
 To use a separately running local Tor client with a normal `pnpm start`, set `TOR_SOCKS_HOST` (and optionally `TOR_SOCKS_PORT`, `TOR_DNS_HOST`, and `TOR_DNS_PORT`) in the server environment. When `TOR_SOCKS_HOST` is unset, the server keeps its existing direct Wisp behavior.
 
+For onion sites with self-signed HTTPS certificates, Scramjet's Epoxy transport has an opt-in **Disable HTTPS certificate checks** setting under Settings > Proxy. It is off by default and affects certificate validation for **all HTTPS sites** while enabled, not only onion sites. Use it only when you understand the security risk; it has no effect with the Libcurl transport.
+
 ### Updating
 
 ```bash

@@ -555,7 +555,7 @@ packages:
     version: 2.1.19-1
 
   '@mercuryworkshop/epoxy-transport@file:vendor/mercuryworkshop-epoxy-transport-2.1.28-epx.e5f13bb.tgz':
-    resolution: {integrity: sha512-RAVwFzWnNpbkfxtSC1Z/h2evFjBuYqwxB/63S836jlRbQEkvxZd9MuTcNdiTtUWZlOo1yURVBPeiuzkoAUBCog==, tarball: file:vendor/mercuryworkshop-epoxy-transport-2.1.28-epx.e5f13bb.tgz}
+    resolution: {integrity: sha512-AML8Xv102qJEmMZfFVZw4ao0c+o8L4Z9NXUUJl0JW1YcPxSTJ8jgdmpnjOt7u6aztTQLiE0MCuj8dS21VZLYNw==, tarball: file:vendor/mercuryworkshop-epoxy-transport-2.1.28-epx.e5f13bb.tgz}
     version: 2.1.28-epx.e5f13bb
 
   '@mercuryworkshop/libcurl-transport@1.5.2':

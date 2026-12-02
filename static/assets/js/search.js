@@ -332,12 +332,19 @@ function isValidUrl(val = "") {
   let failoverRunning = false;
 
   async function applyWispTransport(connection, wisp) {
+    const disableCertificateValidation = store.get("epoxy-cert-validation-bypass") === "true";
     if (store.get("transport") === "libcurl") {
       await ensureTransport(connection, vendor.libcurl, [{ websocket: wisp }], `${vendor.libcurl}|${wisp}`);
-    } else if (customWispUrl()) {
-      await ensureTransport(connection, vendor.epoxy, [{ wisp }], `${vendor.epoxy}|${wisp}`);
     } else {
-      await ensureTransport(connection, vendor.epoxy, [{ wisp }], `${vendor.epoxy}|${wisp}|block-aware`, blockAwareEpoxy(vendor.epoxy));
+      if (customWispUrl()) {
+        const options = [{ wisp }];
+        options[0]["disable_certificate_validation"] = disableCertificateValidation;
+        await ensureTransport(connection, vendor.epoxy, options, `${vendor.epoxy}|${wisp}|${disableCertificateValidation}`);
+      } else {
+        const options = [{ wisp }];
+        options[0]["disable_certificate_validation"] = disableCertificateValidation;
+        await ensureTransport(connection, vendor.epoxy, options, `${vendor.epoxy}|${wisp}|block-aware|${disableCertificateValidation}`, blockAwareEpoxy(vendor.epoxy));
+      }
     }
   }
 

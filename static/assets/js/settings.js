@@ -75,6 +75,15 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const certificateValidationSwitch = document.getElementById("epoxy-cert-validation-bypass");
+  if (certificateValidationSwitch) {
+    certificateValidationSwitch.checked = store.get("epoxy-cert-validation-bypass") === "true";
+    certificateValidationSwitch.addEventListener("change", function () {
+      store.set("epoxy-cert-validation-bypass", this.checked ? "true" : "false");
+      window.location.reload();
+    });
+  }
+
   syncProxyCards(store.get("proxy") || "sj");
 
   const wispInput = document.getElementById("wisp-input");

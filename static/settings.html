@@ -439,6 +439,18 @@
             </div>
             <div class="settings-item" data-sj-only style="display:none;">
               <div class="settings-item-info">
+                <h3>Disable HTTPS certificate checks</h3>
+                <p>Epoxy only. When enabled, HTTPS certificates are not verified for any site, not just onion sites. This reduces security; leave off unless needed.</p>
+              </div>
+              <div class="settings-item-control">
+                <label class="switch">
+                  <input type="checkbox" id="epoxy-cert-validation-bypass" class="slider-checkbox" />
+                  <span class="slider-round"></span>
+                </label>
+              </div>
+            </div>
+            <div class="settings-item" data-sj-only style="display:none;">
+              <div class="settings-item-info">
                 <h3>Wisp Server</h3>
                 <p>Point Scramjet at a different Wisp server</p>
               </div>
